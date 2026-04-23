@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Automator Pro</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="glass-container">
+        <header>
+            <h1>Mail<span>Flow</span></h1>
+            <p>Excel-Based Email Automation</p>
+        </header>
+
+        <form id="emailForm">
+            <div class="input-group">
+                <input type="email" name="email" placeholder="Your Gmail Address" required>
+                <input type="password" name="password" placeholder="App Password" required>
+            </div>
+
+            <input type="text" name="subject" placeholder="Email Subject" required>
+            <textarea name="message" placeholder="Type your message here..." rows="5" required></textarea>
+            
+            <div class="file-upload">
+                <label for="excel_file">Upload Excel (.xlsx)</label>
+                <input type="file" id="excel_file" name="excel_file" accept=".xlsx" required>
+            </div>
+
+            <button type="submit" id="sendBtn">Launch Campaign</button>
+        </form>
+        <div id="response"></div>
+    </div>
+
+    <script>
+        document.getElementById('emailForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('sendBtn');
+            const resDiv = document.getElementById('response');
+            
+            btn.innerText = "Processing...";
+            btn.style.opacity = "0.7";
+
+            const formData = new FormData(e.target);
+            const response = await fetch('/send-emails', { method: 'POST', body: formData });
+            const result = await response.json();
+
+            if(result.status === 'success') {
+                resDiv.innerHTML = `<p class="success">Successfully sent to ${result.count} unique users!</p>`;
+            } else {
+                resDiv.innerHTML = `<p class="error">Error: ${result.message}</p>`;
+            }
+            btn.innerText = "Launch Campaign";
+            btn.style.opacity = "1";
+        };
+    </script>
+</body>
+</html>
